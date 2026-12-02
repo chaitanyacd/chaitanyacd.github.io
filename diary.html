@@ -3,85 +3,116 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Film, TV and reading diary</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono&display=swap" rel="stylesheet">
+<title>Film Diary · Chaitanya Deshpande</title>
 <style>
-  :root{--bg:#14181c;--panel:#1f252b;--ink:#e8edf1;--mute:#8a98a5;--star:#00c030;--tv:#40bcf4;--bk:#ff8000;--gn:#a78bfa;--line:#2c343c;--pink:#FFAAE3;--radius:14px}
+  :root{--radius:14px}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 'Space Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:24px;max-width:1400px;margin-inline:auto}
-  h1{margin:0 0 4px;font-size:26px;font-weight:400;color:var(--pink);overflow-wrap:anywhere}
-  h2{margin:0;font-size:18px;font-weight:400}
-  .sub{color:var(--mute);margin:0 0 18px;font-size:12px;display:flex;flex-wrap:wrap;gap:6px 18px}
+  select,input,button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px}
+  select:focus,input:focus,button:focus-visible,.film:focus-visible,summary:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+  .sub{color:var(--mute);margin:0 0 20px;font-size:13px;display:flex;flex-wrap:wrap;gap:6px 18px}
   .sum{display:inline-flex;align-items:center;gap:6px}
   .ico{display:inline-flex}
   .ico svg{width:16px;height:16px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-  select,input,button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:13px}
-  select:focus,input:focus,button:focus-visible,.film:focus-visible,summary:focus-visible{outline:2px solid var(--star);outline-offset:2px}
 
-  .stats{border:1px solid var(--line);border-radius:var(--radius);margin-bottom:28px;background:var(--panel)}
-  .stats summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:14px 16px}
-  .stats summary::-webkit-details-marker{display:none}
-  .stats summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg);transition:transform .15s}
-  .stats[open] summary::before{transform:rotate(45deg)}
-  .stats-body{padding:0 16px 16px}
-  .stats-top{display:flex;justify-content:flex-end;margin-bottom:12px}
-  .stats select{background:var(--bg)}
-  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:18px}
-  .cards.yir{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:0}
-  .card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-  .card b{display:block;font-size:19px;font-weight:400;overflow-wrap:anywhere}
-  .card.t b{font-size:13px;line-height:1.5}
-  .card span{font-size:11px;color:var(--mute)}
-  h3{margin:0 0 10px;font-size:13px;font-weight:400;color:var(--mute)}
-  .two{display:grid;grid-template-columns:3fr 2fr;gap:24px;margin-bottom:22px}
-  @media(max-width:640px){.two{grid-template-columns:1fr}}
-  .months{display:flex;align-items:flex-end;gap:6px;height:160px}
-  .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
-  .col .n{font-size:11px;color:var(--mute);height:16px}
-  .col .stack{width:100%;display:flex;flex-direction:column-reverse;border-radius:4px 4px 0 0;overflow:hidden}
-  .col .lab{font-size:10px;color:var(--mute);margin-top:4px}
-  .legend{font-size:11px;color:var(--mute);margin-top:8px;display:flex;flex-wrap:wrap;gap:14px}
-  .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
-  .grow{display:grid;grid-template-columns:110px 1fr 28px;align-items:center;gap:8px;margin-bottom:7px;font-size:12px}
-  .grow .bar{height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
-  .grow .bar i{display:block;height:100%;background:var(--star)}
-  .grow .v{text-align:right;color:var(--mute)}
-  .note{font-size:11px;color:var(--mute);margin-top:10px}
+  /* Collapsible sections: Stats and Up Next */
+  .fold{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);margin-bottom:16px;overflow:hidden}
+  .fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:14px 16px}
+  .fold>summary::-webkit-details-marker{display:none}
+  .fold>summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg);transition:transform .15s}
+  .fold[open]>summary::before{transform:rotate(45deg)}
+  .fold h2{margin:0;font-size:18px;font-weight:600;letter-spacing:-.02em}
+  .badge{margin-left:auto;font-size:13px;color:var(--mute)}
+  .badge[hidden]{display:none}
+  .next{padding:4px 16px 18px}
+  .msg{margin:0;color:var(--mute);font-size:14px;line-height:1.6}
+  .ugrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:18px 12px}
+  a.uitem,div.uitem{display:block;text-decoration:none;color:inherit}
+  a.uitem:hover{background:none;color:inherit}
 
-  .controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+  /* Stats dashboard */
+  .dash{container-type:inline-size;--dbg:#0C0C0C;--dpanel:#151515;--dline:#2b2b2b;--dink:#F2F2F2;--dmute:#9d9d9d;--gold:#FFBD17;--green:#1DA849;--blue:#5AA6E6;--rose:#F9B6B1;
+    background:var(--dbg);color:var(--dink);padding:clamp(20px,3.5vw,40px);font-weight:500;letter-spacing:0}
+  .d-kicker{margin:0;font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--dmute)}
+  .d-kicker b{color:var(--gold);font-weight:600}
+  .d-head{margin:10px 0 12px;font-size:clamp(30px,5vw,56px);font-weight:700;line-height:1.08;letter-spacing:-.03em}
+  .d-head em{font-style:normal;color:var(--gold)}
+  .d-sub{margin:0 0 26px;color:var(--dmute);font-size:15px;max-width:60ch}
+  .d-rule{height:1px;background:linear-gradient(90deg,transparent,var(--dline) 15%,var(--dline) 85%,transparent);margin:0 0 26px}
+  .d-hero{background:var(--dpanel);border:1px solid var(--dline);border-radius:12px;padding:clamp(22px,4vw,44px);margin-bottom:16px}
+  .d-spent{margin:0;font-size:clamp(52px,10vw,104px);font-weight:800;line-height:.9;color:var(--green);letter-spacing:-.02em}
+  .d-what{margin:10px 0 24px;font-size:clamp(14px,2vw,20px);letter-spacing:.14em;text-transform:uppercase}
+  .tb{display:flex;align-items:flex-start;gap:clamp(8px,1.6vw,16px)}
+  .tb>div{display:flex;flex-direction:column;align-items:flex-start}
+  .tb b{font-size:clamp(44px,9vw,104px);font-weight:700;line-height:.95;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .tb span{margin-top:8px;font-size:clamp(11px,1.6vw,18px);letter-spacing:.14em;color:var(--dmute)}
+  .tb i{font-style:normal;color:var(--dmute);font-size:clamp(28px,5vw,56px);line-height:1;padding-top:.15em}
+  .tb.md{justify-content:center}
+  .tb.md>div{align-items:center}
+  .tb.md b{font-size:clamp(34px,5vw,50px)}
+  .tb.md span{font-size:11px;margin-top:6px}
+  .tb.md i{font-size:28px}
+  .d-cells{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--dline);border:1px solid var(--dline);border-radius:12px;overflow:hidden;margin-bottom:16px}
+  .cell{background:var(--dpanel);padding:22px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:140px}
+  .cell:last-child{grid-column:1/-1}
+  @container (min-width:600px){.d-cells{grid-template-columns:repeat(3,1fr)}.cell:last-child{grid-column:auto}}
+  .cl{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--dmute)}
+  .cv{font-size:clamp(32px,4.5vw,46px);font-weight:700;line-height:1;letter-spacing:-.02em}
+  .cv.g{color:var(--gold)}
+  .cv small{font-size:.5em;font-weight:500;color:var(--dmute)}
+  .cs{font-size:13px;color:var(--dmute);line-height:1.35}
+  .cs em{font-style:normal;color:var(--gold)}
+  .d-cats{display:grid;grid-template-columns:1fr;gap:56px 16px;padding-top:44px}
+  @container (min-width:900px){.d-cats{grid-template-columns:repeat(3,1fr)}}
+  .d-cat{position:relative;background:var(--dpanel);border:1px solid var(--dline);border-radius:12px;padding-top:58px;text-align:center}
+  .d-cat.tv{--c:var(--blue)} .d-cat.mv{--c:var(--rose)} .d-cat.bk{--c:var(--gold)}
+  .d-cat .hex{position:absolute;top:-42px;left:50%;width:80px;height:83px;transform:translateX(-50%)}
+  .d-cat h3{margin:0;font-size:clamp(22px,3vw,28px);letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--c)}
+  .d-cat .lbl{margin:18px 0 10px;font-size:12px;letter-spacing:.22em;color:var(--dmute)}
+  .d-cat .share{margin:14px 0 8px;font-size:14px;color:var(--dmute)}
+  .d-cat .share b{font-weight:700;color:var(--c)}
+  .spark{position:relative;height:66px;margin-top:6px}
+  .spark span{position:absolute;top:0;left:0;right:0;text-align:center;font-size:10px;letter-spacing:.2em;color:#707070}
+  .spark svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:46px;display:block}
+  .rows{border-top:1px solid var(--dline)}
+  .row{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1.3fr);border-bottom:1px solid var(--dline);text-align:left}
+  .row:last-child{border-bottom:0}
+  .row>*{padding:12px 10px;border-right:1px solid var(--dline);min-height:48px;display:flex;align-items:center}
+  .row>*:last-child{border-right:0}
+  .row .n{justify-content:center;font-size:18px}
+  .row .t{font-size:16px}
+  .row .d{font-size:13px;color:var(--dmute);line-height:1.35}
+
+  /* Controls */
+  .controls{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 22px}
   .controls input{flex:1;min-width:140px}
   .filters{display:contents}
   .fbtn{display:none;cursor:pointer}
+  .count{color:var(--mute);font-size:13px;margin-bottom:12px}
 
   /* Apple TV-style cards: tall 2:3 posters, rounded corners, soft outline */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 18px}
   .film{background:none;border:0;padding:0;text-align:left;color:inherit;cursor:pointer;font:inherit}
-  .poster{position:relative;aspect-ratio:2/3;background:var(--panel);border-radius:var(--radius);overflow:hidden;border:1px solid rgba(255,255,255,.18);box-shadow:0 2px 10px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;color:var(--mute);font-size:12px;overflow-wrap:anywhere;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+  .poster{position:relative;aspect-ratio:2/3;background:var(--panel);border-radius:var(--radius);overflow:hidden;border:1px solid rgba(0,0,0,.14);box-shadow:0 2px 10px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;color:var(--mute);font-size:12px;overflow-wrap:anywhere;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
   .poster img{width:100%;height:100%;object-fit:cover;display:block;margin:-8px}
-  @media (hover:hover){.film:hover .poster{transform:translateY(-4px) scale(1.02);box-shadow:0 10px 24px rgba(0,0,0,.5);border-color:rgba(255,255,255,.35)}}
-  @media (prefers-reduced-motion:reduce){.poster{transition:none}.film:hover .poster{transform:none}}
-  .tag{position:absolute;top:8px;left:8px;background:rgba(20,24,28,.85);color:var(--ink);font-size:10px;padding:2px 7px;border-radius:6px;border:1px solid var(--line)}
-  .tag.re{top:auto;bottom:8px;color:var(--pink);border-color:var(--pink)}
-  .meta{margin-top:8px;font-size:11px;color:var(--mute);display:flex;justify-content:space-between;gap:4px}
+  @media (hover:hover){.film:hover .poster,a.uitem:hover .poster{transform:translateY(-4px) scale(1.02);box-shadow:0 10px 24px rgba(0,0,0,.22);border-color:rgba(0,0,0,.3)}}
+  @media (prefers-reduced-motion:reduce){.poster{transition:none}.film:hover .poster,a.uitem:hover .poster{transform:none}}
+  .tag{position:absolute;top:8px;left:8px;background:rgba(255,255,255,.92);color:var(--foreground);font-size:10px;padding:2px 7px;border-radius:6px;border:1px solid var(--line)}
+  .tag.re{top:auto;bottom:8px;color:var(--primary);border-color:var(--primary)}
+  .meta{margin-top:8px;font-size:12px;color:var(--mute);display:flex;justify-content:space-between;gap:4px}
   .stars{color:var(--star);letter-spacing:1px}
-  .name{font-size:12px;margin-top:4px;line-height:1.3;overflow-wrap:anywhere}
-  .by{font-size:11px;color:var(--mute);overflow-wrap:anywhere}
-  .count{color:var(--mute);font-size:12px;margin-bottom:12px}
+  .name{font-size:13px;margin-top:4px;line-height:1.3;overflow-wrap:anywhere;font-weight:600}
+  .by{font-size:12px;color:var(--mute);overflow-wrap:anywhere}
   .empty{grid-column:1/-1;color:var(--mute);padding:40px 0;text-align:center;line-height:1.7}
 
   /* Year dividers */
   .yr{grid-column:1/-1;display:flex;align-items:center;gap:14px;margin:18px 0 0}
   .yr:first-child{margin-top:0}
-  .yr span{font-size:22px;color:var(--pink);line-height:1}
+  .yr span{font-size:24px;font-weight:600;letter-spacing:-.02em;color:var(--pink);line-height:1}
   .yr i{flex:1;height:1px;background:var(--line)}
-  .yr em{font-style:normal;font-size:11px;color:var(--mute);white-space:nowrap}
+  .yr em{font-style:normal;font-size:12px;color:var(--mute);white-space:nowrap}
 
   /* Phones: three posters per row, filters behind a button */
   @media(max-width:640px){
-    body{padding:14px}
-    h1{font-size:22px}
     .fbtn{display:block}
     .filters{display:none;flex-basis:100%;flex-wrap:wrap;gap:8px}
     .filters.open{display:flex}
@@ -94,8 +125,8 @@
     .name{font-size:11px}
     .by{font-size:10px}
     .meta{flex-direction:column;gap:1px;font-size:10px}
-    .stats-body{padding:0 12px 14px}
-    .yr span{font-size:19px}
+    .ugrid{grid-template-columns:repeat(3,1fr);gap:16px 8px}
+    .yr span{font-size:20px}
   }
 </style>
 <link rel="stylesheet" href="site.css">
@@ -105,29 +136,22 @@
 <h1>Film, TV and reading diary</h1>
 <p class="sub" id="summary">Loading…</p>
 
-<details class="stats">
+<details class="fold" id="statsFold">
   <summary><h2>Stats</h2></summary>
-  <div class="stats-body">
-    <div class="stats-top"><select id="year" aria-label="Year"></select></div>
-    <div class="cards" id="cards"></div>
-    <div class="two">
-      <div>
-        <h3 id="chartTitle">Per month</h3>
-        <div class="months" id="months"></div>
-        <div class="legend">
-          <span><i class="dot" style="background:var(--star)"></i>Films</span>
-          <span><i class="dot" style="background:var(--tv)"></i>TV shows</span>
-        </div>
-      </div>
-      <div>
-        <h3>Top genres</h3>
-        <div id="topgenres"></div>
-      </div>
-    </div>
-    <h3 id="yirTitle">Year in review</h3>
-    <div class="cards yir" id="yir"></div>
-    <div class="note" id="timeNote"></div>
-  </div>
+  <section class="dash" aria-label="Stats">
+    <p class="d-kicker">EVERYTHING CHAITANYA HAS <b>WATCHED</b>, SUMMED UP.</p>
+    <h3 class="d-head"><em>Three-and-a-half years</em> spent in stories.</h3>
+    <p class="d-sub">Every show, every movie, every late-night viewing Chaitanya has logged since Jan 2023.</p>
+    <div class="d-rule"></div>
+    <div class="d-hero" id="dHero"></div>
+    <div class="d-cells" id="dCells"></div>
+    <div class="d-cats" id="dCats"></div>
+  </section>
+</details>
+
+<details class="fold" id="nextFold">
+  <summary><h2>Up Next</h2><span class="badge" id="nextCount" hidden></span></summary>
+  <div class="next" id="nextBody"><p class="msg">Loading…</p></div>
 </details>
 
 <div class="controls">
@@ -161,28 +185,27 @@
 <div class="grid" id="grid"></div>
 
 <script>
-/* ===== 1. YOUR SHEET LINK (already filled in) ===== */
+/* ===== 1. YOUR SHEET LINKS ===== */
 const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTj6KMGSl8B5QMi1alkTwjdItAjxE8g4eW3uz1emvPtv29lml0xP1Soagn45S_vYtess6o5g_fVgvJe/pub?gid=522183626&single=true&output=csv';
+// The published link of your "Up Next" tab (see the steps). Leave as is until you have one.
+const UPNEXT_CSV_URL = 'PASTE_YOUR_UP_NEXT_CSV_LINK_HERE';
 /* ===== 2. EVERYTHING BELOW STAYS AS IT IS ===== */
 
 const TMDB_KEY = '8823545e032f67940cb4ac537d6b367b';
 const TMDB='https://api.themoviedb.org/3/';
 
-const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const KINDS=[['movie','m','--star'],['tv','t','--tv']];
 const ICON={
   movie:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>',
   tv:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 3l4 4 4-4"/></svg>',
   book:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>',
   gn:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M10 3v9M14 12v9"/></svg>'
 };
-let films = [];
+let films = [], queue = [], queueState = 'loading';
 const $ = id => document.getElementById(id);
 
 const stars = r => '★'.repeat(Math.floor(r)) + (r % 1 ? '½' : '');
 const fmt = d => d ? new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '';
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const hm = m => Math.floor(m/60).toLocaleString()+' h '+Math.round(m%60)+' m';
 const kindOf = t => /graphic|comic|manga/i.test(t||'') ? 'gn' : /book/i.test(t||'') ? 'book' : /tv/i.test(t||'') ? 'tv' : 'movie';
 const isRead = f => f.type==='book' || f.type==='gn';
 const tagOf = f => f.type==='tv' ? 'TV'+(f.season?' S'+f.season:'') : f.type==='book' ? 'Book' : f.type==='gn' ? 'Graphic novel' : '';
@@ -191,7 +214,7 @@ const yr = s => { const n=parseInt(String(s||'').slice(0,4),10); return n>1000?n
 const norm = s => String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
 const uniqKey = f => f.type+'|'+norm(f.title)+'|'+(f.year||f.rel||'');
 
-/* ---------- Read the Google Sheet ---------- */
+/* ---------- Read the Google Sheets ---------- */
 function parseCSV(text){
   const rows=[]; let row=[], cur='', q=false;
   for(let i=0;i<text.length;i++){
@@ -212,7 +235,6 @@ function parseCSV(text){
   if(row.some(x=>x.trim()!=='')) rows.push(row);
   return rows;
 }
-
 // Accepts 2023-03-15, 3/15/2023, or just 2023 (placed on January 1)
 function toDate(v){
   v=String(v||'').trim();
@@ -223,24 +245,29 @@ function toDate(v){
   if(isNaN(d.getTime())) return '';
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
-
-async function loadFilms(){
-  if(SHEET_CSV_URL.startsWith('PASTE')) throw new Error('no-url');
-  const url=SHEET_CSV_URL+(SHEET_CSV_URL.includes('?')?'&':'?')+'_='+Date.now();
-  const res=await fetch(url);
+async function fetchTable(url){
+  const res=await fetch(url+(url.includes('?')?'&':'?')+'_='+Date.now());
   if(!res.ok) throw new Error('http '+res.status);
   const rows=parseCSV(await res.text());
   if(rows.length<2) return [];
   const head=rows[0].map(h=>h.toLowerCase().replace(/[^a-z0-9]/g,''));
-  return rows.slice(1).map(r=>{
-    const o={}; head.forEach((h,i)=>o[h]=(r[i]||'').trim()); return o;
-  }).filter(o=>o.title).map(o=>({
-    title:o.title, author:o.author||'', year:parseInt(o.year,10)||0,
-    date:toDate(o.watcheddate), rating:Math.min(5,parseFloat(o.rating)||0),
-    episodes:parseInt(o.episodes,10)||0, season:parseInt(o.season,10)||0,
-    cover:o.coverurl||'', tmdbId:parseInt(o.tmdbid,10)||0,
-    type:kindOf(o.type), poster:null, genres:[], minutes:0, rel:0, rewatch:false
-  }));
+  return rows.slice(1).map(r=>{ const o={}; head.forEach((h,i)=>o[h]=(r[i]||'').trim()); return o; });
+}
+const mk = o => ({
+  title:o.title, author:o.author||'', year:parseInt(o.year,10)||0,
+  date:toDate(o.watcheddate), rating:Math.min(5,parseFloat(o.rating)||0),
+  episodes:parseInt(o.episodes,10)||0, season:parseInt(o.season,10)||0,
+  cover:o.coverurl||'', tmdbId:parseInt(o.tmdbid,10)||0,
+  note:o.note||'', link:/^https?:\/\//i.test(o.link||'')?o.link:'',
+  type:kindOf(o.type), poster:null, genres:[], minutes:0, eps:0, rel:0, rewatch:false
+});
+async function loadFilms(){
+  if(SHEET_CSV_URL.startsWith('PASTE')) throw new Error('no-url');
+  return (await fetchTable(SHEET_CSV_URL)).filter(o=>o.title).map(mk);
+}
+async function loadQueue(){
+  if(UPNEXT_CSV_URL.startsWith('PASTE')) throw new Error('no-url');
+  return (await fetchTable(UPNEXT_CSV_URL)).filter(o=>o.title).map(mk);
 }
 
 // Marks every viewing after the first (by watched date) as a rewatch.
@@ -264,14 +291,12 @@ function pickBest(results,title){
   const t=norm(title);
   return results.find(r=>norm(r.title||r.name)===t||norm(r.original_title||r.original_name)===t)||results[0];
 }
-
 async function tmdbSearch(tv,title,year){
   let url=`${TMDB}search/${tv?'tv':'movie'}?api_key=${TMDB_KEY}&query=${encodeURIComponent(title)}`;
   if(year) url+= tv ? `&first_air_date_year=${year}` : `&year=${year}`;
   const data=await (await fetch(url)).json();
   return data.results||[];
 }
-
 async function enrichScreen(f){
   const tv=f.type==='tv';
   const key='tmdb6:'+f.type+':'+f.title+(f.year||'')+':'+(f.season||0)+':'+(f.tmdbId||'');
@@ -281,7 +306,6 @@ async function enrichScreen(f){
       let id=f.tmdbId;
       if(!id){
         let results=await tmdbSearch(tv,f.title,f.year);
-        // Release years are often off by one between sources, so try the neighbouring years too
         if(!results.length&&f.year){
           for(const y of [f.year-1,f.year+1]){
             results=await tmdbSearch(tv,f.title,y);
@@ -312,6 +336,7 @@ async function enrichScreen(f){
     f.poster=hit.poster?'https://image.tmdb.org/t/p/w342'+hit.poster:null;
     f.genres=hit.genres;
     f.rel=hit.yr||0;
+    f.eps = tv ? (f.episodes||hit.eps||0) : 0;
     f.minutes = tv ? hit.per*(f.episodes||hit.eps) : hit.per;
   }
 }
@@ -351,7 +376,6 @@ async function enrichBook(f, searchTitle){
   f.genres=hit.genres;
   f.rel=hit.yr||0;
 }
-
 // A Cover URL in the sheet overrides any automatic poster, for every type
 const enrich = async f => {
   if(isRead(f)) await enrichBook(f, f.title.split(/:| - |—|–/)[0].trim());
@@ -359,77 +383,153 @@ const enrich = async f => {
   if(f.cover) f.poster=f.cover;
 };
 
-/* ---------- Stats ---------- */
-function fillYears(){
-  const ys=[...new Set(films.map(f=>f.date.slice(0,4)).filter(Boolean))].sort().reverse();
-  const cur=$('year').value;
-  $('year').innerHTML='<option value="">All time</option>'+ys.map(y=>`<option value="${y}">${y}</option>`).join('');
-  $('year').value = ys.includes(cur) ? cur : (ys[0]||'');
+/* ---------- Stats dashboard ---------- */
+const NOW=new Date();
+const TODAY=Date.UTC(NOW.getFullYear(),NOW.getMonth(),NOW.getDate());
+const daysAgo = s => { const [y,m,d]=s.split('-').map(Number); return Math.round((TODAY-Date.UTC(y,m-1,d))/86400000); };
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const WDL=['Sundays','Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays'];
+const sum=(a,fn)=>a.reduce((t,f)=>t+(fn?fn(f):(f.minutes||0)),0);
+const n0=n=>Math.round(n).toLocaleString();
+const hrs=m=>n0(m/60)+'h';
+const daysTxt=m=>(m/1440).toFixed(1)+' days';
+const hmTxt=m=>{ m=Math.round(m); const h=Math.floor(m/60), mi=m%60; return (h?h+'h ':'')+mi+'m'; };
+
+function timeBlock(min,cls){
+  const m=Math.max(0,Math.round(min)), d=Math.floor(m/1440), h=Math.floor(m%1440/60), mi=m%60;
+  return `<div class="tb ${cls||''}"><div><b>${d.toLocaleString()}</b><span>DAYS</span></div><i>:</i><div><b>${h}</b><span>HOURS</span></div><i>:</i><div><b>${mi}</b><span>MINUTES</span></div></div>`;
+}
+function series(rows,valueFn){
+  const a=new Array(90).fill(0);
+  rows.forEach(f=>{ if(!f.date) return; const k=daysAgo(f.date); if(k>=0&&k<90) a[89-k]+=valueFn(f); });
+  return a;
+}
+function spark(vals,color){
+  const W=300,H=46,n=vals.length,max=Math.max(1,...vals);
+  const d=vals.map((v,i)=>(i?'L':'M')+(i*W/(n-1)).toFixed(1)+' '+(H-3-(v/max)*(H-8)).toFixed(1)).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function hex(color,inner){
+  return `<svg class="hex" viewBox="0 0 100 104" aria-hidden="true"><path d="M50 5 L90 28 V76 L50 99 L10 76 V28 Z" fill="#151515" stroke="${color}" stroke-width="7" stroke-linejoin="round"/><g fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${inner}</g></svg>`;
+}
+const HEX_TV='<rect x="30" y="36" width="40" height="28" rx="3"/><path d="M42 72h16M50 64v8"/>';
+const HEX_MOVIE='<rect x="31" y="46" width="38" height="24" rx="3"/><path d="M31 46l5-12h7l-5 12M43 46l5-12h7l-5 12M55 46l5-12h7l-5 12"/>';
+const HEX_BOOK='<path d="M50 38c-6-5-14-6-20-4v32c6-2 14-1 20 4 6-5 14-6 20-4V34c-6-2-14-1-20 4zM50 38v32"/>';
+
+const cell=(label,value,sub,gold)=>`<div class="cell"><span class="cl">${label}</span><b class="cv${gold?' g':''}">${value}</b><span class="cs">${sub}</span></div>`;
+const row=(n,t,d)=>`<div class="row"><span class="n">${n}</span><span class="t">${t}</span><span class="d">${d}</span></div>`;
+
+function longestStreak(dates){
+  const n=[...new Set(dates)].map(s=>{const [y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/86400000);}).sort((a,b)=>a-b);
+  let best=0,run=0,prev=null;
+  n.forEach(x=>{ run=(prev!==null&&x===prev+1)?run+1:1; best=Math.max(best,run); prev=x; });
+  return best;
 }
 
-function renderStats(){
-  const y=$('year').value;
-  const set=films.filter(f=>f.date && (!y || f.date.slice(0,4)===y));
-  const screen=set.filter(f=>!isRead(f));
-  const n=k=>set.filter(f=>f.type===k).length;
-  const uniq=k=>new Set(set.filter(f=>f.type===k).map(uniqKey)).size;
-  const watch=screen.reduce((t,f)=>t+(f.minutes||0),0);
-  const missing=screen.filter(f=>!f.minutes).length;
-  const rated=screen.filter(f=>f.rating);
-  const avg=rated.length?(rated.reduce((t,f)=>t+f.rating,0)/rated.length).toFixed(1):'–';
+function renderDash(){
+  const screen=films.filter(f=>!isRead(f)), tv=screen.filter(f=>f.type==='tv'), mov=screen.filter(f=>f.type==='movie');
+  const books=films.filter(f=>f.type==='book'), gns=films.filter(f=>f.type==='gn');
+  const total=sum(screen), tvMin=sum(tv), movMin=sum(mov);
+  const eps=sum(tv,f=>f.eps||0);
+  const rated=screen.filter(f=>f.rating), avg=rated.length?(sum(rated,f=>f.rating)/rated.length).toFixed(1):'–';
+  const uniq=a=>new Set(a.map(uniqKey)).size;
+  const dated=screen.filter(f=>f.date);
+  const cy=String(NOW.getFullYear());
+  const qScreen=queue.filter(f=>!isRead(f)), qTv=qScreen.filter(f=>f.type==='tv'), qMov=qScreen.filter(f=>f.type==='movie');
+  const qMin=sum(qScreen);
 
-  $('cards').innerHTML=[
-    [hm(watch),'Watch time'],
-    [n('movie'),'Films logged'],[uniq('movie'),'Unique films'],
-    [n('tv'),'TV shows logged'],[uniq('tv'),'Unique TV shows'],
-    [n('book'),'Books'],[n('gn'),'Graphic novels'],
-    [avg,'Average rating (films and TV)']
-  ].map(([b,s])=>`<div class="card"><b>${b}</b><span>${s}</span></div>`).join('');
+  // hero
+  $('dHero').innerHTML=`<p class="d-spent">SPENT</p><p class="d-what">WATCHING TV SHOWS &amp; MOVIES</p>${timeBlock(total)}`;
 
-  const keys = y ? MONTHS.map((m,i)=>[m,String(i+1).padStart(2,'0')])
-                 : [...new Set(films.map(f=>f.date.slice(0,4)).filter(Boolean))].sort().map(v=>[v,v]);
-  const bucket = f => y ? f.date.slice(5,7) : f.date.slice(0,4);
-  $('chartTitle').textContent = y ? 'Per month in '+y : 'Per year';
-  const rows=keys.map(([lab,k])=>{
-    const inB=set.filter(f=>bucket(f)===k&&!isRead(f)), c={};
-    KINDS.forEach(([kind,key])=>c[key]=inB.filter(f=>f.type===kind).length);
-    return {lab,c,total:inB.length};
-  });
-  const max=Math.max(1,...rows.map(r=>r.total));
-  $('months').innerHTML=rows.map(r=>`
-    <div class="col" title="${r.lab}: ${r.total}">
-      <div class="n">${r.total||''}</div>
-      <div class="stack" style="height:${r.total/max*120}px">
-        ${KINDS.map(([kind,key,col])=>`<div style="flex:${r.c[key]};background:var(${col})"></div>`).join('')}
-      </div>
-      <div class="lab">${r.lab}</div>
-    </div>`).join('');
+  // peak year
+  const ym={}; dated.forEach(f=>{ const y=f.date.slice(0,4); ym[y]=(ym[y]||0)+(f.minutes||0); });
+  const peak=Object.entries(ym).sort((a,b)=>b[1]-a[1])[0];
+  const peakSub=peak?(peak[0]===cy?`<em>${hrs(peak[1])}</em> in ${peak[0]}`:`<em>${hrs(peak[1])}</em> in ${peak[0]}, ${hrs(ym[cy]||0)} in ${cy}`):'add watched dates';
 
-  const counts={};
-  screen.forEach(f=>f.genres.forEach(g=>counts[g]=(counts[g]||0)+1));
-  const top=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,6);
-  const gmax=top.length?top[0][1]:1;
-  $('topgenres').innerHTML=top.length?top.map(([g,c])=>`
-    <div class="grow"><span>${esc(g)}</span><div class="bar"><i style="width:${c/gmax*100}%"></i></div><span class="v">${c}</span></div>`).join('')
-    :'<div class="note">Genres appear once posters load.</div>';
+  // top weekday
+  const wd={}; dated.forEach(f=>{ const k=new Date(f.date+'T12:00:00').getDay(); const o=wd[k]=wd[k]||{min:0,days:new Set()}; o.min+=f.minutes||0; o.days.add(f.date); });
+  const topWd=Object.entries(wd).sort((a,b)=>b[1].min-a[1].min)[0];
 
-  // Year in review
-  $('yirTitle').textContent = y ? 'Year in review · '+y : 'All time in review';
-  const topRated=screen.filter(f=>f.rating).sort((a,b)=>b.rating-a.rating||b.date.localeCompare(a.date)).slice(0,3);
-  const topGenre=top[0];
-  const mc={}; set.forEach(f=>{const k=f.date.slice(0,7); mc[k]=(mc[k]||0)+1;});
-  const busiest=Object.entries(mc).sort((a,b)=>b[1]-a[1])[0];
-  const longest=screen.filter(f=>f.type==='movie'&&f.minutes).sort((a,b)=>b.minutes-a.minutes)[0];
-  const rew=set.filter(f=>f.rewatch).length;
-  $('yir').innerHTML=[
-    [topRated.length?topRated.map(f=>esc(f.title)+' '+stars(f.rating)).join('<br>'):'–','Top rated'],
-    [topGenre?esc(topGenre[0])+' ('+topGenre[1]+')':'–','Most watched genre'],
-    [busiest?MONTHS[+busiest[0].slice(5,7)-1]+' '+busiest[0].slice(0,4)+' ('+busiest[1]+')':'–','Busiest month'],
-    [longest?esc(longest.title)+' · '+hm(longest.minutes):'–','Longest film'],
-    [rew,'Rewatches']
-  ].map(([b,s])=>`<div class="card t"><b>${b}</b><span>${s}</span></div>`).join('');
+  // streak, last 30 days, watch days this year
+  const streak=longestStreak(dated.map(f=>f.date));
+  const last30=dated.filter(f=>{const k=daysAgo(f.date);return k>=0&&k<30;});
+  const yearDays=new Set(dated.filter(f=>f.date.slice(0,4)===cy).map(f=>f.date)).size;
+  const doy=Math.round((TODAY-Date.UTC(NOW.getFullYear(),0,1))/86400000)+1;
 
-  $('timeNote').textContent = missing ? `${missing} title${missing>1?'s':''} had no runtime found and ${missing>1?'are':'is'} left out of watch time.` : '';
+  $('dCells').innerHTML=[
+    cell('Titles tracked',n0(screen.length),`${n0(uniq(screen))} unique · ${n0(screen.filter(f=>f.rewatch).length)} rewatches`),
+    cell('Episodes',n0(eps),`across ${n0(tv.length)} TV entries`),
+    cell('Avg rating',avg+(rated.length?'<small>/5</small>':''),`across ${n0(rated.length)} rated`),
+    cell('Peak year',peak?peak[0]:'–',peakSub,true),
+    cell('Top weekday',topWd?WD[topWd[0]]:'–',topWd?`${WDL[topWd[0]]} avg <em>${hmTxt(topWd[1].min/topWd[1].days.size)}</em>`:'add watched dates',true),
+    cell('Watch streak',streak?streak+'<small>d</small>':'–','longest run on record'),
+    cell('Last 30 days',hrs(sum(last30))+'','watched on '+new Set(last30.map(f=>f.date)).size+' days · rolling'),
+    cell('Watch days this year',yearDays+'<small>/'+doy+'</small>','days I watched something'),
+    cell('Backlog',queueState==='ok'&&qScreen.length?(qMin>=1440?Math.round(qMin/1440)+'<small>d</small>':Math.round(qMin/60)+'<small>h</small>'):'–',queueState==='ok'?`across ${n0(qScreen.length)} queued titles`:'add titles in Up Next')
+  ].join('');
+
+  // category cards
+  const pct=v=>total?Math.round(v/total*100):0;
+  const rwTv=tv.filter(f=>f.rewatch), rwMov=mov.filter(f=>f.rewatch);
+  const tvCard=`<article class="d-cat tv">${hex('#5AA6E6',HEX_TV)}<h3>Watched TV</h3><p class="lbl">TOTAL SPENT WATCHING</p>${timeBlock(tvMin,'md')}
+    <p class="share"><b>${pct(tvMin)}%</b> of total watch time</p>
+    <div class="spark"><span>LAST 90 DAYS</span>${spark(series(tv,f=>f.minutes||0),'#5AA6E6')}</div>
+    <div class="rows">
+      ${row(n0(tv.length),'completed',n0(eps)+' episodes')}
+      ${row(n0(uniq(tv)),'unique shows','across all seasons logged')}
+      ${row(n0(rwTv.length),'rewatched',n0(sum(rwTv,f=>f.eps||0))+' episodes, '+hmTxt(sum(rwTv)))}
+      ${row(n0(qTv.length),'plan to watch',n0(sum(qTv,f=>f.eps||0))+' episodes left to watch')}
+    </div></article>`;
+  const mvCard=`<article class="d-cat mv">${hex('#F9B6B1',HEX_MOVIE)}<h3>Watched Movies</h3><p class="lbl">TOTAL SPENT WATCHING</p>${timeBlock(movMin,'md')}
+    <p class="share"><b>${pct(movMin)}%</b> of total watch time</p>
+    <div class="spark"><span>LAST 90 DAYS</span>${spark(series(mov,f=>f.minutes||0),'#F9B6B1')}</div>
+    <div class="rows">
+      ${row(n0(mov.length),'completed',daysTxt(movMin))}
+      ${row(n0(uniq(mov)),'unique films',mov.length?'avg '+Math.round(movMin/mov.length)+' min':'')}
+      ${row(n0(rwMov.length),'rewatched',daysTxt(sum(rwMov)))}
+      ${row(n0(qMov.length),'plan to watch',daysTxt(sum(qMov))+' left to watch')}
+    </div></article>`;
+  const authors=new Set(books.concat(gns).map(f=>norm(f.author)).filter(Boolean)).size;
+  const readThisYear=books.concat(gns).filter(f=>f.date&&f.date.slice(0,4)===cy).length;
+  const bkCard=`<article class="d-cat bk">${hex('#FFBD17',HEX_BOOK)}<h3>Read Books</h3><p class="lbl">TOTAL READ</p>
+    <div class="tb md"><div><b>${n0(books.length)}</b><span>BOOKS</span></div><i>:</i><div><b>${n0(gns.length)}</b><span>GRAPHIC NOVELS</span></div></div>
+    <p class="share"><b>${n0(readThisYear)}</b> read in ${cy}</p>
+    <div class="spark"><span>LAST 90 DAYS</span>${spark(series(books.concat(gns),()=>1),'#FFBD17')}</div>
+    <div class="rows">
+      ${row(n0(books.length),'books','completed')}
+      ${row(n0(gns.length),'graphic novels','completed')}
+      ${row(n0(authors),'authors','read so far')}
+    </div></article>`;
+  $('dCats').innerHTML=tvCard+mvCard+bkCard;
+}
+
+/* ---------- Up Next ---------- */
+function qCard(f){
+  const sub=f.type==='tv'&&f.season?'Season '+f.season:(f.rel||f.year||'');
+  const inner=`<div class="poster">${tagOf(f)?`<span class="tag">${tagOf(f)}</span>`:''}${f.poster?`<img src="${esc(f.poster)}" alt="" loading="lazy">`:esc(f.title)}</div>
+    <div class="name">${esc(f.title)}</div>
+    ${f.note?`<div class="by">${esc(f.note)}</div>`:''}
+    ${sub?`<div class="meta"><span>${esc(sub)}</span></div>`:''}`;
+  return f.link?`<a class="uitem" href="${esc(f.link)}" target="_blank" rel="noopener noreferrer">${inner}</a>`:`<div class="uitem">${inner}</div>`;
+}
+function renderQueue(){
+  const body=$('nextBody'), badge=$('nextCount');
+  if(queueState==='no-url'){
+    body.innerHTML='<p class="msg">Add an <b>Up Next</b> tab to your Google Sheet, publish it as CSV, and paste its link into UPNEXT_CSV_URL at the top of the code.</p>';
+    badge.hidden=true;
+  } else if(queueState==='error'){
+    body.innerHTML='<p class="msg">Could not load the Up Next tab. Check it is published to the web as CSV, then refresh.</p>';
+    badge.hidden=true;
+  } else if(queueState==='loading'){
+    body.innerHTML='<p class="msg">Loading…</p>';
+  } else if(!queue.length){
+    body.innerHTML='<p class="msg">Nothing queued yet. Add rows to the Up Next tab of your sheet.</p>';
+    badge.hidden=true;
+  } else {
+    body.innerHTML='<div class="ugrid">'+queue.map(qCard).join('')+'</div>';
+    badge.textContent=queue.length+(queue.length===1?' title':' titles');
+    badge.hidden=false;
+  }
 }
 
 /* ---------- Grid ---------- */
@@ -438,17 +538,15 @@ function ratingOk(f,rt){
   if(rt==='none') return !f.rating;
   return f.rating>=+rt;
 }
-
 function cardHtml(f){
   return `
     <button class="film" title="${esc(f.title)}${f.author?' by '+esc(f.author):''}${f.season?' (Season '+f.season+')':''}${f.rel&&!f.season?' ('+f.rel+')':''}${f.rewatch?' · Rewatch':''} ${f.genres.join(', ')}" aria-label="${esc(f.title)}${tagOf(f)?', '+tagOf(f):''}${f.rewatch?', rewatch':''}${f.rating?', rated '+f.rating+' out of 5':''}">
-      <div class="poster">${tagOf(f)?`<span class="tag">${tagOf(f)}</span>`:''}${f.rewatch?'<span class="tag re">Rewatch</span>':''}${f.poster?`<img src="${f.poster}" alt="" loading="lazy">`:esc(f.title)}</div>
+      <div class="poster">${tagOf(f)?`<span class="tag">${tagOf(f)}</span>`:''}${f.rewatch?'<span class="tag re">Rewatch</span>':''}${f.poster?`<img src="${esc(f.poster)}" alt="" loading="lazy">`:esc(f.title)}</div>
       <div class="name">${esc(f.title)}</div>
       ${f.author?`<div class="by">${esc(f.author)}</div>`:''}
       <div class="meta"><span class="stars">${stars(f.rating)}</span><span>${fmt(f.date)}</span></div>
     </button>`;
 }
-
 function render(){
   const q=$('q').value.trim().toLowerCase(), t=$('type').value, g=$('genre').value,
         dec=$('decade').value, rt=$('rating').value, s=$('sort').value;
@@ -459,13 +557,10 @@ function render(){
                   : s==='title'? a.title.localeCompare(b.title)
                   : b.date.localeCompare(a.date));
   $('count').textContent=list.length+(list.length===1?' title':' titles');
-
   if(!list.length){
     $('grid').innerHTML='<div class="empty">Nothing matches. Try clearing the search or filters.</div>';
     return;
   }
-
-  // When sorted by date, start each year with a divider (year, line, number of titles)
   const byDate = s==='date';
   const perYear={};
   if(byDate) list.forEach(f=>{ const k=f.date?f.date.slice(0,4):'No date'; perYear[k]=(perYear[k]||0)+1; });
@@ -483,17 +578,14 @@ function render(){
   });
   $('grid').innerHTML=html;
 }
-
 function fillGenres(){
   const all=[...new Set(films.flatMap(f=>f.genres))].sort(), cur=$('genre').value;
   $('genre').innerHTML='<option value="">All genres</option>'+all.map(x=>`<option${x===cur?' selected':''}>${esc(x)}</option>`).join('');
 }
-
 function fillDecades(){
   const all=[...new Set(films.map(decadeOf).filter(Boolean))].sort((a,b)=>b-a), cur=$('decade').value;
   $('decade').innerHTML='<option value="">All decades</option>'+all.map(d=>`<option value="${d}"${String(d)===cur?' selected':''}>${d}s</option>`).join('');
 }
-
 function summary(){
   const c=k=>films.filter(f=>f.type===k).length;
   const items=[['movie','film','films','--star'],['tv','TV show','TV shows','--tv'],['book','book','books','--bk'],['gn','graphic novel','graphic novels','--gn']];
@@ -504,7 +596,6 @@ function summary(){
 }
 
 ['q','type','genre','decade','rating','sort'].forEach(id=>$(id).addEventListener('input',render));
-$('year').addEventListener('input',renderStats);
 $('fbtn').addEventListener('click',()=>{
   const open=$('filters').classList.toggle('open');
   $('fbtn').setAttribute('aria-expanded',open);
@@ -515,18 +606,28 @@ $('fbtn').addEventListener('click',()=>{
   try{
     films=await loadFilms();
   }catch(e){
+    console.error(e);
     $('summary').textContent='';
     $('grid').innerHTML = e.message==='no-url'
       ? '<div class="empty">Paste your published Google Sheet link into SHEET_CSV_URL at the top of the code.</div>'
       : '<div class="empty">Could not load the Google Sheet.<br>Check it is published to the web as CSV, then refresh.</div>';
     return;
   }
-  markRewatches();
-  summary(); fillYears(); fillDecades(); render(); renderStats();
-  // Look up posters 8 at a time so large lists don't hit rate limits, and posters appear gradually
-  for(let i=0;i<films.length;i+=8){
-    await Promise.all(films.slice(i,i+8).map(enrich));
-    markRewatches(); fillGenres(); fillDecades(); render(); renderStats();
+  try{
+    markRewatches();
+    summary(); fillDecades(); render(); renderDash();
+    try{ queue=await loadQueue(); queueState='ok'; }
+    catch(e){ queueState=e.message==='no-url'?'no-url':'error'; if(queueState==='error') console.error(e); }
+    renderQueue(); renderDash();
+    // Look up posters 8 at a time so large lists don't hit rate limits, and posters appear gradually
+    const all=films.concat(queue);
+    for(let i=0;i<all.length;i+=8){
+      await Promise.all(all.slice(i,i+8).map(enrich));
+      markRewatches(); fillGenres(); fillDecades(); render(); renderDash(); renderQueue();
+    }
+  }catch(e){
+    console.error(e);
+    $('count').textContent='Something went wrong: '+e.message;
   }
 })();
 </script>
