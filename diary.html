@@ -63,7 +63,7 @@
   .note{font-size:11px;color:var(--mute);margin-top:10px}
 
   /* All-time stats, shown inside the poster list after one year's posters */
-  .dfold{grid-column:1/-1;margin:6px 0 14px}
+  .dfold{grid-column:1/-1;margin:6px 0 14px;scroll-margin-top:16px}
   .dfold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:6px 0}
   .dfold>summary::-webkit-details-marker{display:none}
   .dfold>summary span{font-size:24px;font-weight:600;letter-spacing:-.02em;color:var(--pink);line-height:1}
@@ -626,7 +626,7 @@ function dashHtml(){
       ${trow(n0(authors),'authors','read so far')}
     </div></article>`;
 
-  return `<details class="dfold"${dashOpen?' open':''}>
+  return `<details class="dfold" id="all-time-stats"${dashOpen?' open':''}>
     <summary><span>All-time stats</span><i></i><em>${n0(screen.length)} titles watched</em></summary>
     <div class="dash">
       <div class="d-hero"><p class="d-spent">SPENT</p><p class="d-what">WATCHING TV SHOWS &amp; MOVIES</p>${timeBlock(total)}</div>
@@ -740,6 +740,21 @@ $('fbtn').addEventListener('click',()=>{
   $('fbtn').setAttribute('aria-expanded',open);
 });
 
+/* ---------- Jump to the all-time stats ---------- */
+function goToStats(){
+  if(location.hash!=='#all-time-stats') return;
+  // The section only shows in the plain "Most recent" view, so clear any search or filters first
+  if($('q').value||$('type').value||$('genre').value||$('decade').value||$('rating').value||$('sort').value!=='date'){
+    $('q').value=''; $('type').value=''; $('genre').value=''; $('decade').value=''; $('rating').value=''; $('sort').value='date';
+    render();
+  }
+  dashOpen=true;
+  const el=document.getElementById('all-time-stats');
+  if(el){ el.open=true; el.scrollIntoView({behavior:'smooth',block:'start'}); }
+}
+window.addEventListener('hashchange',goToStats);
+document.addEventListener('click',e=>{ if(e.target.closest('a[href$="#all-time-stats"]')) setTimeout(goToStats,0); });
+
 /* ---------- Start ---------- */
 (async function start(){
   try{
@@ -754,7 +769,7 @@ $('fbtn').addEventListener('click',()=>{
   }
   try{
     markRewatches();
-    summary(); fillYears(); fillDecades(); render(); renderStats();
+    summary(); fillYears(); fillDecades(); render(); renderStats(); goToStats();
     try{ queue=await loadQueue(); queueState='ok'; }
     catch(e){ queueState=e.message==='no-url'?'no-url':'error'; if(queueState==='error') console.error(e); }
     renderQueue(); render();
