@@ -119,3 +119,8 @@ body[data-page=diary] .tag.re{color:var(--primary);border-color:var(--primary)}
 @media (prefers-reduced-motion:reduce){.corner-dot{display:none}}
 /* keep long page titles clear of the dot */
 @media (min-width:782px){body[data-page=diary] h1,body[data-page=iq] h1{max-width:calc(100% - 110px)}}
+/* Submenu under Film Diary */
+.site-nav ul ul{margin:.25em 0 .45em .15em;padding-left:.8em;border-left:2px solid var(--tertiary);gap:.15em}
+.site-nav ul ul a{font-size:var(--fs-small);color:var(--secondary)}
+.site-menu ul.big ul{list-style:none;margin:.2em 0 .4em .2em;padding:0 0 0 .9em;border-left:3px solid var(--tertiary);display:flex;flex-direction:column;gap:.1em}
+.site-menu ul.big ul a{font-size:var(--fs-large);font-weight:500;color:var(--secondary);letter-spacing:-.02em}
