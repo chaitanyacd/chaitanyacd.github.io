@@ -3,15 +3,16 @@
   /* ===== YOUR LINKS ===== */
   var LINKS = {
     email: 'mailto:chaitanyacd.work@gmail.com',
-    linkedin: 'https://www.linkedin.com/in/chaitanyad/'
+    linkedin: 'https://www.linkedin.com/'
   };
   /* ======================= */
 
   var page = document.body.getAttribute('data-page') || '';
 
+  /* [label, address, page name, optional submenu] */
   var pages = [
     ['Home', 'index.html', 'home'],
-    ['Film Diary', 'diary.html', 'diary'],
+    ['Film Diary', 'diary.html', 'diary', [['All-time Stats', 'diary.html#all-time-stats']]],
     ['Borrowed IQ', 'borrowed-iq.html', 'iq']
   ];
 
@@ -24,7 +25,11 @@
 
   function navItems() {
     return pages.map(function (p) {
-      return '<li><a href="' + p[1] + '"' + (p[2] === page ? ' aria-current="page"' : '') + '>' + p[0] + '</a></li>';
+      var sub = (p[3] || []).map(function (s) {
+        return '<li><a href="' + s[1] + '">' + s[0] + '</a></li>';
+      }).join('');
+      return '<li><a href="' + p[1] + '"' + (p[2] === page ? ' aria-current="page"' : '') + '>' + p[0] + '</a>' +
+        (sub ? '<ul class="sub">' + sub + '</ul>' : '') + '</li>';
     }).join('');
   }
   function social() {
@@ -122,6 +127,11 @@
   }
   btn.addEventListener('click', open);
   close.addEventListener('click', shut);
+  /* Links that jump to a spot on a page close the menu first */
+  menu.addEventListener('click', function (e) {
+    var a = e.target.closest('a');
+    if (a && (a.getAttribute('href') || '').indexOf('#') > -1) shut();
+  });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && !menu.hidden) shut();
   });
